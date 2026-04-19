@@ -24,7 +24,7 @@ def train_decision_tree(X_train, y_train, max_depth=5, random_state=42):
     Returns:
         Fitted DecisionTreeClassifier.
     """
-    tree = DecisionTreeClassifier(max_depth=5, random_state=42)
+    tree = DecisionTreeClassifier(max_depth=max_depth, random_state=random_state)
     tree.fit(X_train, y_train)
     return tree
 
@@ -41,9 +41,9 @@ def get_feature_importances(model, feature_names):
     """
     importances = model.feature_importances_
     importance_dict = dict(zip(feature_names, importances))
-    sorted_importance = dict(sorted(importance_dict.items(),
-                                    key=lambda item: item[1],
-                                    reverse=True))
+    sorted_importance = dict(
+        sorted(importance_dict.items(), key=lambda item: item[1], reverse=True)
+    )
     return sorted_importance
 
 
@@ -60,16 +60,19 @@ def train_balanced_forest(X_train, y_train, X_test, y_test,
     Returns:
         Dictionary with keys: 'precision', 'recall', 'f1'.
     """
-    rf = RandomForestClassifier(n_estimators=100,
-                                class_weight='balanced',
-                                random_state=42)  
+    rf = RandomForestClassifier(
+        n_estimators=n_estimators,
+        class_weight='balanced',
+        random_state=random_state
+    )
     rf.fit(X_train, y_train)
     y_pred = rf.predict(X_test)
+
     precision = precision_score(y_test, y_pred)
     recall = recall_score(y_test, y_pred)
     f1 = f1_score(y_test, y_pred)
-    return {'precision': precision, 'recall': recall, 'f1': f1}
 
+    return {'precision': precision, 'recall': recall, 'f1': f1}
 
 
 if __name__ == "__main__":
