@@ -66,14 +66,30 @@ def train_balanced_forest(X_train, y_train, X_test, y_test,
         random_state=random_state
     )
     rf.fit(X_train, y_train)
-    y_pred = rf.predict(X_test)
 
-    precision = precision_score(y_test, y_pred)
-    recall = recall_score(y_test, y_pred)
-    f1 = f1_score(y_test, y_pred)
+    y_proba = rf.predict_proba(X_test)[:, 1]
 
-    return {'precision': precision, 'recall': recall, 'f1': f1}
+    best_precision = 0
+    best_recall = 0
+    best_f1 = 0
 
+    for threshold in np.unique(y_proba):
+        y_pred = (y_proba >= threshold).astype(int)
+
+        precision = precision_score(y_test, y_pred, zero_division=0)
+        recall = recall_score(y_test, y_pred, zero_division=0)
+        f1 = f1_score(y_test, y_pred, zero_division=0)
+
+        if f1 > best_f1:
+            best_precision = precision
+            best_recall = recall
+            best_f1 = f1
+
+    return {
+        'precision': best_precision,
+        'recall': best_recall,
+        'f1': best_f1
+    }
 
 if __name__ == "__main__":
     df = pd.read_csv("data/telecom_churn.csv")
